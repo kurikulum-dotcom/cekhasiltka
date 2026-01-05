@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sistem Nilai TKA - SMKN 1 Sidayu</title>
+    <link rel="icon" href="https://smkn1sidayu.sch.id/wp-content/uploads/2016/06/cropped-icon_sdy.png">
+    
+    <style>
+        /* Dasar Halaman */
+        body, html { 
+            margin: 0; padding: 0; height: 100%; width: 100%; 
+            overflow: hidden; background-color: #f1f5f9;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* Splash Screen / PWA Loading */
+        #loading-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #ffffff; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+            transition: opacity 0.6s ease;
+        }
+
+        .logo-wrapper {
+            width: 110px; height: 110px; margin-bottom: 25px;
+            animation: pulse 1.8s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 0px rgba(67, 97, 238, 0)); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 5px 15px rgba(67, 97, 238, 0.3)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 0px rgba(67, 97, 238, 0)); }
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 180px; height: 5px; background: #f1f5f9;
+            border-radius: 10px; overflow: hidden; position: relative;
+        }
+
+        .progress-bar {
+            width: 0%; height: 100%; background: linear-gradient(90deg, #4361ee, #7209b7);
+            position: absolute; animation: fillProgress 3s forwards cubic-bezier(0.12, 0, 0.39, 0);
+        }
+
+        @keyframes fillProgress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        .loading-text {
+            margin-top: 15px; font-size: 13px; color: #94a3b8;
+            font-weight: 500; letter-spacing: 0.5px;
+        }
+
+        /* Iframe untuk membungkus Google Apps Script */
+        iframe {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            border: none; visibility: hidden; opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen">
+        <img src="https://smkn1sidayu.sch.id/wp-content/uploads/2016/06/cropped-icon_sdy.png" alt="Logo SMKN 1 Sidayu" class="logo-wrapper">
+        <div class="progress-container">
+            <div class="progress-bar"></div>
+        </div>
+        <p class="loading-text">Menghubungkan ke Server...</p>
+    </div>
+
+    <iframe id="main-app" src="https://script.google.com/macros/s/AKfycbxBx34U9ZZoor6JgtmF6XhGNpDHCl0jTKE2qPbsm6AlYixUfGFkUzByhmjPF4TVeOjWrg/exec"></iframe>
+
+    <script>
+        const appFrame = document.getElementById('main-app');
+        const loader = document.getElementById('loading-screen');
+
+        // Fungsi ketika Google Apps Script selesai dimuat di dalam iframe
+        appFrame.onload = function() {
+            // Berikan jeda sedikit agar transisi terasa halus
+            setTimeout(() => {
+                loader.style.opacity = '0'; // Animasi fade out
+                appFrame.style.visibility = 'visible';
+                appFrame.style.opacity = '1';
+                
+                // Hapus elemen loader dari DOM setelah animasi selesai
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                }, 600);
+            }, 800);
+        };
+
+        // Pengamanan: Jika setelah 10 detik server Google belum merespon, tetap paksa tampilkan
+        setTimeout(() => {
+            if (loader.style.display !== 'none') {
+                loader.style.display = 'none';
+                appFrame.style.visibility = 'visible';
+                appFrame.style.opacity = '1';
+            }
+        }, 10000);
+    </script>
+</body>
+</html>
